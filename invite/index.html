@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0F1A30">
+<title>You're invited to Higgins Food</title>
+<meta property="og:title" content="You're invited to Higgins Food">
+<meta property="og:description" content="Share recipes, a meal plan and meals with the people you eat with.">
+<style>
+  :root { --navy: #0F1A30; --gold: #C9A84C; --ink: #F4F1EA; --muted: #A9B0BF; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    background: var(--navy); color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; line-height: 1.55;
+  }
+  main { max-width: 440px; width: 100%; padding: 32px 24px; text-align: center; }
+  .bowl { width: 72px; height: 72px; margin: 0 auto 20px; }
+  h1 { font-family: Georgia, "Times New Roman", serif; font-weight: normal; font-size: 1.75rem; line-height: 1.25; margin: 0 0 12px; }
+  p { color: var(--muted); margin: 0 0 16px; }
+  .code {
+    display: inline-block; margin: 8px 0 24px; padding: 10px 18px; border-radius: 12px;
+    background: rgba(255,255,255,0.08); color: var(--ink);
+    font: 600 1.35rem/1.2 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: 0.18em;
+  }
+  .open {
+    display: block; padding: 16px 20px; border-radius: 999px; background: var(--gold); color: var(--navy);
+    font-weight: 700; font-size: 1.05rem; text-decoration: none;
+  }
+  .open:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+  .small { font-size: 0.9rem; margin-top: 20px; }
+  .note { display: none; margin-top: 20px; padding: 14px 16px; border-radius: 12px; background: rgba(201,168,76,0.12); color: var(--ink); font-size: 0.95rem; }
+  .bad .ok-only { display: none; }
+  .bad-only { display: none; }
+  .bad .bad-only { display: block; }
+</style>
+</head>
+<body>
+<main id="page">
+  <svg class="bowl" viewBox="200 220 624 624" aria-hidden="true">
+    <g fill="#C9A84C"><rect x="246" y="560" width="532" height="44" rx="22"/><path d="M284 590 H740 C740 702 646 776 512 776 C378 776 284 702 284 590 Z"/><rect x="436" y="766" width="152" height="36" rx="18"/></g>
+    <g fill="none" stroke="#F4F1EA" stroke-width="40" stroke-linecap="round"><path d="M404 494 C384 464 424 438 404 408"/><path d="M512 494 C488 446 536 396 512 340"/><path d="M620 494 C592 428 648 336 620 264"/></g>
+  </svg>
+
+  <div class="ok-only">
+    <h1>You're invited to Higgins Food</h1>
+    <p>Open the invite in the app to see who it's from and accept it.</p>
+    <div class="code" id="code" aria-label="Invite code"></div>
+    <a class="open" id="open" href="#">Open in Higgins Food</a>
+    <p class="note" id="noapp">Higgins Food isn't installed on this phone yet. It's in testing for now: once you have it, come back to this page and tap the button, or open the app and choose <strong>Settings › Household &amp; friends › Have an invite code?</strong> and enter the code above.</p>
+    <p class="small">If the button doesn't open the app, open Higgins Food and enter the code under Settings › Household &amp; friends › Have an invite code?</p>
+  </div>
+
+  <div class="bad-only">
+    <h1>This invite link isn't complete</h1>
+    <p>Ask for the invite again, or open Higgins Food and enter the code from the message under Settings › Household &amp; friends › Have an invite code?</p>
+  </div>
+</main>
+<script>
+  (function () {
+    var params = new URLSearchParams(location.search);
+    var raw = (params.get('c') || params.get('code') || '').toUpperCase();
+    // Only letters and digits; anything else means a damaged link.
+    if (!/^[A-Z0-9]{6,16}$/.test(raw)) { document.getElementById('page').className = 'bad'; return; }
+    document.getElementById('code').textContent = raw;
+    var appLink = 'higginsfood://invite?code=' + raw;
+    var back = location.origin + location.pathname + '?c=' + raw + '#noapp';
+    var isAndroid = /Android/i.test(navigator.userAgent);
+    var open = document.getElementById('open');
+    // On Android an intent link opens the app if it's installed, else comes
+    // back here with #noapp.
+    open.href = isAndroid
+      ? 'intent://invite?code=' + raw + '#Intent;scheme=higginsfood;package=com.brinklabs.higginsfood;S.browser_fallback_url=' + encodeURIComponent(back) + ';end'
+      : appLink;
+    if (location.hash === '#noapp') document.getElementById('noapp').style.display = 'block';
+  })();
+</script>
+</body>
+</html>
