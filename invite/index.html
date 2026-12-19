@@ -30,6 +30,7 @@
     font-weight: 700; font-size: 1.05rem; text-decoration: none;
   }
   .open:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+  .open.second { margin-top: 12px; background: transparent; color: var(--ink); border: 2px solid var(--gold); }
   .small { font-size: 0.9rem; margin-top: 20px; }
   .note { display: none; margin-top: 20px; padding: 14px 16px; border-radius: 12px; background: rgba(201,168,76,0.12); color: var(--ink); font-size: 0.95rem; }
   .bad .ok-only { display: none; }
@@ -45,17 +46,18 @@
   </svg>
 
   <div class="ok-only">
-    <h1>You're invited to Higgins Food</h1>
-    <p>Open the invite in the app to see who it's from and accept it.</p>
+    <h1>You're invited</h1>
+    <p>Open the invite in whichever app you have to see who it's from and accept it. Meals you share then go straight into your Higgins.</p>
     <div class="code" id="code" aria-label="Invite code"></div>
     <a class="open" id="open" href="#">Open in Higgins Food</a>
-    <p class="note" id="noapp">Higgins Food isn't installed on this phone yet. It's in testing for now: once you have it, come back to this page and tap the button, or open the app and choose <strong>Settings › Household &amp; friends › Have an invite code?</strong> and enter the code above.</p>
-    <p class="small">If the button doesn't open the app, open Higgins Food and enter the code under Settings › Household &amp; friends › Have an invite code?</p>
+    <a class="open second" id="openHiggins" href="#">Open in Higgins</a>
+    <p class="note" id="noapp">That app isn't installed on this phone. Try the other button, or open either app and enter the code above: in Higgins Food under <strong>Settings › Household &amp; friends › Have an invite code?</strong>, in Higgins under <strong>Settings › Enter an invite code</strong>.</p>
+    <p class="small">If a button doesn't open the app, open it yourself and enter the code: Higgins Food, Settings › Household &amp; friends › Have an invite code?; Higgins, Settings › Enter an invite code.</p>
   </div>
 
   <div class="bad-only">
     <h1>This invite link isn't complete</h1>
-    <p>Ask for the invite again, or open Higgins Food and enter the code from the message under Settings › Household &amp; friends › Have an invite code?</p>
+    <p>Ask for the invite again, or enter the code from the message in Higgins Food (Settings › Household &amp; friends › Have an invite code?) or Higgins (Settings › Enter an invite code).</p>
   </div>
 </main>
 <script>
@@ -65,15 +67,17 @@
     // Only letters and digits; anything else means a damaged link.
     if (!/^[A-Z0-9]{6,16}$/.test(raw)) { document.getElementById('page').className = 'bad'; return; }
     document.getElementById('code').textContent = raw;
-    var appLink = 'higginsfood://invite?code=' + raw;
     var back = location.origin + location.pathname + '?c=' + raw + '#noapp';
     var isAndroid = /Android/i.test(navigator.userAgent);
-    var open = document.getElementById('open');
     // On Android an intent link opens the app if it's installed, else comes
-    // back here with #noapp.
-    open.href = isAndroid
-      ? 'intent://invite?code=' + raw + '#Intent;scheme=higginsfood;package=com.brinklabs.higginsfood;S.browser_fallback_url=' + encodeURIComponent(back) + ';end'
-      : appLink;
+    // back here with #noapp. Either app can accept an invite.
+    function link(scheme, pkg) {
+      return isAndroid
+        ? 'intent://invite?code=' + raw + '#Intent;scheme=' + scheme + ';package=' + pkg + ';S.browser_fallback_url=' + encodeURIComponent(back) + ';end'
+        : scheme + '://invite?code=' + raw;
+    }
+    document.getElementById('open').href = link('higginsfood', 'com.brinklabs.higginsfood');
+    document.getElementById('openHiggins').href = link('higgins', 'com.brinklabs.higgins');
     if (location.hash === '#noapp') document.getElementById('noapp').style.display = 'block';
   })();
 </script>
